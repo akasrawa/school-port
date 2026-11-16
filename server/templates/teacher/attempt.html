@@ -97,7 +97,7 @@
         {% set half = it.share / 2 %}
         <div class="bg-row">
           <div class="bg-info"><span class="muted small">{{ t('blank_n_label', n=i + 1) }}</span><b class="bg-ans" dir="{{ qd }}">{{ given or '—' }}</b></div>
-          <input type="hidden" name="blank_{{ q.id }}_{{ i }}" value="{{ fmt_num(mk) if mk is not none else '' }}">
+          <input type="hidden" name="blank_{{ q.id }}_{{ i }}" value="{{ mk if mk is not none else '' }}">
           <div class="bg-btns" role="radiogroup" aria-label="{{ t('blank_n_label', n=i + 1) }}">
             {% for val, label, cls in [(it.share, fmt_num(it.share), 'full'), (half, '½' if it.share == 1 else fmt_num(half), 'half'), (0, '0', 'zero')] %}
             <button type="button" class="bg-btn {{ cls }} {{ 'on' if mk is not none and (mk - val)|abs < 0.001 }}" data-val="{{ val }}">{{ label }}</button>
@@ -111,7 +111,7 @@
       <div class="grade-row">
         <label class="field inline"><span>{{ t('score') }}</span>
           <input type="text" inputmode="decimal" autocomplete="off" data-num maxlength="7" name="points_{{ q.id }}" id="points_{{ q.id }}" dir="ltr" data-points
-                 value="{{ fmt_num(a.points) if a and a.points is not none else '' }}" placeholder="0 – {{ fmt_num(it.max) }}" {{ 'readonly' if per_blank }}>
+                 value="{{ fmt_num(a.points) if a and a.points is not none else '' }}" placeholder="0 – {{ fmt_num(it.max) }}"{% if per_blank %} title="{{ t('blank_total_editable') }}"{% endif %}>
           <span class="muted">/ {{ fmt_num(it.max) }}</span></label>
         {% if it.manual_type and not per_blank %}
         <div class="quick">
@@ -163,7 +163,7 @@
       var max = parseFloat(box.getAttribute('data-max')) || 0, sum = 0, any = false;
       box.querySelectorAll('input[type=hidden]').forEach(function (h) { if (h.value !== '') { any = true; sum += parseFloat(h.value) || 0; } });
       var target = document.getElementById(box.getAttribute('data-target'));
-      if (target && any) put(target, fmt(Math.min(max, sum)));
+      if (target && any) put(target, fmt(Math.min(max, sum)));  /* the teacher can still type another mark */
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-quick]');

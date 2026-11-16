@@ -1244,7 +1244,7 @@ def attempt_detail(aid):
                 "q": q,
                 "answer": row,
                 "blanks": blanks,
-                "share": round(eff_points(q) / blanks, 2) if blanks else 0,
+                "share": round(eff_points(q) / blanks, 6) if blanks else 0,  # exact: 11 full blanks of 3 marks add up to 3
                 "marks": marks if isinstance(marks, list) else [],
                 "value": jl(row["value_json"], None) if row else None,
                 "max": eff_points(q),
@@ -1281,13 +1281,16 @@ def grade_attempt(aid):
             for i in range(count):
                 cell = (request.form.get(f"blank_{q['id']}_{i}") or "").strip()
                 try:
-                    marks.append(max(0.0, round(float(latin_digits(cell)), 2)) if cell != "" else None)
+                    marks.append(max(0.0, round(float(latin_digits(cell)), 6)) if cell != "" else None)
                 except ValueError:
                     marks.append(None)
             if any(m is not None for m in marks):
                 updates["marks_json"] = jd(marks)
-                if all(m is not None for m in marks):
-                    raw = str(min(maximum, sum(marks)))
+                if raw == "" and all(m is not None for m in marks):
+                    # no mark typed: the question mark is the sum of the blanks (all full = the full mark)
+                    share = maximum / count if count else 0
+                    full = all(abs(m - share) < 0.005 for m in marks)
+                    raw = str(maximum if full else round(min(maximum, sum(marks)), 2))
         if maximum > 0 and raw != "":
             try:
                 value = max(0.0, min(maximum, round(float(latin_digits(raw)), 2)))

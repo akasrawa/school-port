@@ -634,4 +634,5 @@ EXTRA = {
     "sort_by": ("Sort", "ترتيب"),
     "paste_image_hint": ("or paste a copied picture with Ctrl+V", "أو الصق صورة منسوخة بـ Ctrl+V"),
     "image_pasted": ("Picture added", "تمت إضافة الصورة"),
+    "blank_total_editable": ("Filled in from the blanks; you can type another mark", "تُحسب من الفراغات، ويمكنك كتابة درجة أخرى"),
 }
