@@ -16,7 +16,7 @@ from .utils import fmt_num, jl, pct, safe_next
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-APP_VERSION = "2.9.7"  # shown in the footer: tells at a glance which version is deployed
+APP_VERSION = "2.9.8"  # shown in the footer: tells at a glance which version is deployed
 SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("SERVERLESS"))
 
 
@@ -210,6 +210,7 @@ def create_app():
             "t": t,
             "app_version": APP_VERSION,
             "lang": lang,
+            "lang_forced": bool(g.get("force_lang")),  # page shown in the exam's language: no language button
             "dir": "rtl" if lang == "ar" else "ltr",
             "csrf_token": csrf_token,
             "user": g.get("user"),
