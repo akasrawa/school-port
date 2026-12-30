@@ -36,7 +36,7 @@ from .grading import (
     order_chunks,
     ordered_questions,
 )
-from .i18n import t
+from .i18n import t, use_exam_lang
 from .utils import jd, jl, login_required, now
 
 bp = Blueprint("exam", __name__)
@@ -53,35 +53,6 @@ def get_form_by_code(code):
     if row is None:
         abort(404)
     return row
-
-
-_ENGLISH_NAME = re.compile("english|[\u0625\u0627]\u0646\u062c\u0644\u064a\u0632", re.I)  # English / إنجليزي / انجليزية
-_FORMULA = re.compile(r"\$[^$]*\$|\\\(.*?\\\)|\\\[.*?\\\]|\\[A-Za-z]+", re.S)
-
-
-def is_english_exam(form, questions):
-    """English exam: named so in its subject or title, or its questions are written in English."""
-    if _ENGLISH_NAME.search(f"{form['subject'] or ''} {form['title'] or ''}"):
-        return True
-    parts = []
-    for q in questions:
-        parts += [q["text"] or "", q["description"] or ""]
-        if isinstance(q["options"], list):
-            parts += [str(o) for o in q["options"]]
-    text = _FORMULA.sub(" ", " ".join(parts))  # math formulas are not English words
-    words = re.findall(r"[A-Za-z]{3,}", text)
-    arabic = len(re.findall("[\u0621-\u064A]", text))
-    return len(words) >= 5 and arabic < 0.3 * sum(len(w) for w in words)
-
-
-def use_exam_lang(form, questions):
-    """Show this one page in English for an English exam.
-
-    Only the current request is affected: the language saved in the student's session is never changed,
-    so the site is back in the student's own language as soon as the exam is submitted (or left).
-    """
-    if is_english_exam(form, questions):
-        g.force_lang = "en"
 
 
 def is_owner(form):
@@ -376,7 +347,7 @@ def landing(code):
     allowed = allowed_attempts(db, form, g.user["id"]) if g.user is not None else form["max_attempts"]
     exhausted = bool(allowed) and used >= allowed and not owner
     if questions and not reason and (state == "open" or owner) and (running or not exhausted):
-        use_exam_lang(form, questions)  # about to enter the exam
+        use_exam_lang(form)  # about to enter the exam
     return render_template(
         "exam/landing.html",
         form=form,
@@ -472,7 +443,7 @@ def take(aid):
         return redirect(url_for("exam.result", aid=aid))
     db = get_db()
     questions = ordered_questions(load_questions(db, form["id"]), attempt, form)
-    use_exam_lang(form, questions)
+    use_exam_lang(form)
     saved = {}
     files = {}
     for row in db.execute("SELECT * FROM answers WHERE attempt_id=?", (aid,)):
@@ -575,7 +546,7 @@ def submit(aid):
     if not auto:
         missing = missing_required(db, attempt, questions)
         if missing:
-            use_exam_lang(form, questions)
+            use_exam_lang(form)
             return jsonify(ok=False, missing=missing, error=t("err_required_missing")), 400
     finalize_attempt(db, attempt, auto=auto, late=late and not within_grace)
     return jsonify(ok=True, redirect=url_for("exam.result", aid=aid))
@@ -622,7 +593,7 @@ def upload(aid, qid):
     from . import storage
 
     db = get_db()
-    use_exam_lang(form, load_questions(db, form["id"]))
+    use_exam_lang(form)
     question = db.execute(
         "SELECT * FROM questions WHERE id=? AND form_id=? AND type IN ('file','draw')", (qid, form["id"])
     ).fetchone()
@@ -690,6 +661,7 @@ def result(aid):
         attempt, form = get_attempt_or_404(aid)
     if attempt["status"] == "in_progress":
         return redirect(url_for("exam.take", aid=aid))
+    use_exam_lang(form)  # result and answer review
     db = get_db()
     viewer_is_teacher = is_owner(form)  # exam's teacher or the principal: always sees the full review
     show_score = viewer_is_teacher or form["show_results"] == "immediate" or (

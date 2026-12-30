@@ -48,7 +48,7 @@ from .grading import (
     recalc_attempt,
     regrade_form,
 )
-from .i18n import current_lang, t
+from .i18n import current_lang, t, use_exam_lang
 from .settings import flag
 from .utils import fmt_num, gen_code, jd, jl, latin_digits, login_required, now, pct
 
@@ -1251,6 +1251,7 @@ def attempt_detail(aid):
                 "manual_type": is_manual(q),
             }
         )
+    use_exam_lang(form)  # an English exam is graded in English
     return render_template(
         "teacher/attempt.html", attempt=attempt, form=form, items=items, events=events, student=student
     )
@@ -1303,7 +1304,6 @@ def grade_attempt(aid):
         db.execute(f"UPDATE answers SET {sets} WHERE id=?", (*updates.values(), row["id"]))
     recalc_attempt(db, aid)
     db.commit()
-    flash(t("flash_graded"), "success")
     nxt = request.form.get("next_pending")
     if nxt:
         following = db.execute(
@@ -1314,7 +1314,10 @@ def grade_attempt(aid):
             (attempt["form_id"], attempt["submitted_at"] or 0),
         ).fetchone()
         if following:
+            use_exam_lang(db.execute("SELECT * FROM forms WHERE id=?", (attempt["form_id"],)).fetchone())
+            flash(t("flash_graded"), "success")
             return redirect(url_for("teacher.attempt_detail", aid=following["id"]))
+    flash(t("flash_graded"), "success")
     return redirect(url_for("teacher.submissions", fid=attempt["form_id"]))
 
 
@@ -1836,6 +1839,8 @@ _OWN_NUMBER = _re.compile(r"^\s*(?:[0-9\u0660-\u0669]{1,3}|[A-Za-z\u0621-\u064A]
 
 def _paper_lang(form, questions):
     """Print the paper in the exam's own language (an English exam prints left-to-right in English)."""
+    if use_exam_lang(form):
+        return
     text = form["title"] + " " + " ".join(q["text"] for q in questions[:15])
     arabic = len(_re.findall(r"[\u0600-\u06FF]", text))
     latin = len(_re.findall(r"[A-Za-z]", text))

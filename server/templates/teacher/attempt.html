@@ -69,7 +69,7 @@
           {% if a and a.file_path %}<a class="btn outline sm" href="{{ url_for('teacher.answer_file', answer_id=a.id) }}">{{ icon('download', 14) }}{{ a.file_name }}</a>{% else %}<em class="muted">{{ t('no_answer') }}</em>{% endif %}
         {% elif q.type == 'match' %}
           <div class="match-review" dir="{{ qd }}">{% for r in match_rows(q, it.value) %}
-            <div class="mr-row"><span class="mr-left">{{ loop.index }}. {% if r.left_img %}<img src="{{ media_url(r.left_img) }}" alt="">{% endif %}{{ r.left | rich }}</span><span class="mr-arrow">⟵</span>
+            <div class="mr-row"><span class="mr-left">{{ loop.index }}. {% if r.left_img %}<img src="{{ media_url(r.left_img) }}" alt="">{% endif %}{{ r.left | rich }}</span><span class="mr-arrow">{{ '⟶' if qd == 'ltr' or (qd == 'auto' and lang == 'en') else '⟵' }}</span>
               <span class="mr-given {{ 'empty' if not r.answered }}">{% if r.given_img %}<img src="{{ media_url(r.given_img) }}" alt="">{% endif %}{{ r.given or '—' }}</span></div>
           {% endfor %}</div>
         {% elif q.type == 'fill' %}
@@ -133,7 +133,7 @@
     <div><b>{{ t('col_score') }}:</b> <span class="live-total" id="live-total" dir="ltr">{{ fmt_num(attempt.total_score) }} / {{ fmt_num(attempt.max_score) }}</span></div>
     <div class="inline-actions">
       <button class="btn outline" type="submit">{{ icon('check', 16) }}{{ t('save_grades') }}</button>
-      <button class="btn primary" type="submit" name="next_pending" value="1">{{ t('next_student') }} ←</button>
+      <button class="btn primary" type="submit" name="next_pending" value="1">{{ t('next_student') }} {{ '→' if lang == 'en' else '←' }}</button>
     </div>
   </div>
 </form>

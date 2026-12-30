@@ -389,6 +389,12 @@ def option_order(q, attempt, form):
     return order
 
 
+def _list_sep():
+    from .i18n import current_lang
+
+    return "، " if current_lang() == "ar" else ", "
+
+
 def answer_text(q, value):
     """Human readable version of a stored answer value."""
     if is_empty(value):
@@ -399,7 +405,7 @@ def answer_text(q, value):
         if kind in ("mcq", "dropdown"):
             return options[int(value)]
         if kind == "checkbox":
-            return "، ".join(options[int(i)] for i in value)
+            return _list_sep().join(options[int(i)] for i in value)
         if kind == "truefalse":
             items = tf_items(q)
             if items is not None:
@@ -468,7 +474,7 @@ def correct_text(q):
     if kind in ("mcq", "dropdown"):
         return options[correct] if 0 <= correct < len(options) else ""
     if kind == "checkbox":
-        return "، ".join(options[i] for i in correct if 0 <= i < len(options))
+        return _list_sep().join(options[i] for i in correct if 0 <= i < len(options))
     if kind == "truefalse":
         items = tf_items(q)
         if items is not None:

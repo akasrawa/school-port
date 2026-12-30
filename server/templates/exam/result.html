@@ -64,7 +64,7 @@
           <div class="answer-text" dir="auto">{{ (a.file_name if a and a.file_name else t('no_answer')) }}</div>
         {% elif q.type == 'match' %}
           <div class="match-review" dir="{{ qd }}">{% for r in match_rows(q, it.value) %}
-            <div class="mr-row"><span class="mr-left">{{ loop.index }}. {% if r.left_img %}<img src="{{ media_url(r.left_img) }}" alt="">{% endif %}{{ r.left | rich }}</span><span class="mr-arrow">⟵</span>
+            <div class="mr-row"><span class="mr-left">{{ loop.index }}. {% if r.left_img %}<img src="{{ media_url(r.left_img) }}" alt="">{% endif %}{{ r.left | rich }}</span><span class="mr-arrow">{{ '⟶' if qd == 'ltr' or (qd == 'auto' and lang == 'en') else '⟵' }}</span>
               <span class="mr-given {{ 'empty' if not r.answered }}">{% if r.given_img %}<img src="{{ media_url(r.given_img) }}" alt="">{% endif %}{{ r.given or '—' }}</span></div>
           {% endfor %}</div>
         {% elif q.type == 'fill' %}

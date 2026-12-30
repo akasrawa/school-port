@@ -1,3 +1,5 @@
+import re
+
 from flask import request, session
 
 LANGS = ("ar", "en")
@@ -415,6 +417,29 @@ def current_lang():
     if lang in LANGS:
         return lang
     return DEFAULT_LANG  # Arabic unless the user switches language
+
+
+_ENGLISH_NAME = re.compile("english|[\u0627\u0623\u0625]\u0646[\u062c\u0643]\u0644\u064a\u0632", re.I)  # English / إنجليزي / انجليزية
+
+
+def is_english_exam(form):
+    """An English exam is one named so in its subject or title (English / إنجليزي)."""
+    return bool(_ENGLISH_NAME.search(f"{form['subject'] or ''} {form['title'] or ''}"))
+
+
+def use_exam_lang(form):
+    """Show the current page in English when it belongs to an English exam: taking it, the answer review,
+    grading and printing.
+
+    Only this one request is affected. The language saved in the user's session is never changed, so every
+    other page stays in the user's own language.
+    """
+    from flask import g
+
+    if is_english_exam(form):
+        g.force_lang = "en"
+        return True
+    return False
 
 
 from .i18n_extra import EXTRA  # noqa: E402
