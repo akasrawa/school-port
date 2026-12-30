@@ -53,9 +53,11 @@
         {% endif %}
       </nav>
       <div class="topbar-actions">
+        {% if not lang_forced %}
         <a class="btn ghost sm" href="{{ url_for('set_lang', code='en' if lang == 'ar' else 'ar', next=(request.full_path | trim('?'))) }}" hreflang="{{ 'en' if lang == 'ar' else 'ar' }}">
           {{ icon('globe', 16) }}<span>{{ 'English' if lang == 'ar' else 'العربية' }}</span>
         </a>
+        {% endif %}
         {% if user %}
           <a class="user-chip" href="{{ url_for('auth.account') }}" title="{{ t('nav_account') }}">
             <span class="avatar">{{ (user.name or '?')[0] }}</span>
